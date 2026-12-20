@@ -17,6 +17,8 @@ def check(line):
         raise ValueError(f"line is {len(line)} characters, gate allows 1-140")
     if "\n" in line or line != line.strip():
         raise ValueError("line must be one trimmed line, no newlines")
+    if "  " in line:
+        raise ValueError("line must not contain double spaces")
     return line
 
 
