@@ -1,36 +1,50 @@
-"""Alarm Clock Review: One Line — write the one line for the grader.
+"""Alarm-clock review, squeezed into a single line.
 
-The line is the funniest one-line review of an alarm clock: praise for the
-volume, none for the mercy, and a snooze button that makes both
-of us late.
+The joke: full marks for how loud the thing is, none for mercy.
+It goes off at six, the snooze button stretches that to seven,
+and somehow both of us end up late for the same job.
 """
 
 import os
 from pathlib import Path
 
-LINE = "Five stars for volume, one for mercy: it screams at 6, I snooze till 7, and somehow we're both late for my job."
+REVIEW = (
+    "Five stars for volume, one for mercy: it screams at 6, "
+    "I snooze till 7, and somehow we're both late for my job."
+)
+
+MAX_CHARS = 140
 
 
-def check(line):
-    """The gate wants 1-140 characters of UTF-8 on a single line."""
-    if not 1 <= len(line) <= 140:
-        raise ValueError(f"line is {len(line)} characters, gate allows 1-140")
-    if "\n" in line or line != line.strip():
-        raise ValueError("line must be one trimmed line, no newlines")
-    if "  " in line:
-        raise ValueError("line must not contain double spaces")
-    return line
+def validate(text):
+    """Reject anything the gate would reject, before writing."""
+    if not text or text != text.strip():
+        raise ValueError("review must be non-empty and trimmed")
+    if "\n" in text or "\r" in text:
+        raise ValueError("review must fit on one line")
+    if len(text) > MAX_CHARS:
+        raise ValueError(f"review is {len(text)} chars, cap is {MAX_CHARS}")
+    if "  " in text:
+        raise ValueError("review must not contain double spaces")
+    if not text.isascii():
+        raise ValueError("review should stay plain ASCII")
+    return text
+
+
+def output_path():
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / "entry.txt"
 
 
 def main():
-    line = check(LINE)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / "entry.txt"
-    target.write_text(line, encoding="utf-8")
-    if target.read_text(encoding="utf-8") != line:
-        raise ValueError("the written copy differs from the line")
-    print(f"wrote {target} ({len(line)} characters)")
+    text = validate(REVIEW)
+    target = output_path()
+    target.write_text(text, encoding="utf-8")
+    written = target.read_text(encoding="utf-8")
+    if written != text:
+        raise ValueError("written review differs from the original")
+    print(f"review saved to {target} ({len(text)} characters)")
     return 0
 
 
